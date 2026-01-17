@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}নিবন্ধন করুন - কৃষি AI{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="background: url('https://img.freepik.com/free-photo/rice-field-morning-sun-light_1150-10903.jpg?w=1380') no-repeat center center/cover;">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg border-0 rounded-4" style="background-color: rgba(255, 255, 255, 0.95);">
+                <div class="card-header bg-success text-white text-center rounded-top-4 py-3">
+                    <h3 class="fw-bold mb-0"><i class="fas fa-user-plus"></i> নতুন অ্যাকাউন্ট খুলুন</h3>
+                    <small>কৃষি-AI পরিবারে আপনাকে স্বাগতম</small>
+                </div>
+                
+                <div class="card-body p-4">
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                            <div class="alert alert-danger">
+                                <strong>ত্রুটি!</strong> দয়া করে নিচের তথ্যগুলো সঠিকভাবে পূরণ করুন।
+                            </div>
+                        {% endif %}
+
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-success">{{ field.label }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-success border-end-0">
+                                        {% if 'mobile' in field.name %} <i class="fas fa-phone"></i>
+                                        {% elif 'email' in field.name %} <i class="fas fa-envelope"></i>
+                                        {% elif 'password' in field.name %} <i class="fas fa-lock"></i>
+                                        {% else %} <i class="fas fa-user"></i>
+                                        {% endif %}
+                                    </span>
+                                    {{ field }}
+                                </div>
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-success btn-lg fw-bold rounded-pill shadow-sm hover-effect">
+                                <i class="fas fa-check-circle"></i> নিবন্ধন করুন
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card-footer text-center bg-transparent border-0 pb-4">
+                    <p class="mb-0 text-muted">আগেই অ্যাকাউন্ট আছে?</p>
+                    <a href="#" class="text-success fw-bold text-decoration-none">লগইন করুন</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Input Styling Override */
+    .form-control {
+        border-left: 0;
+        border-radius: 0 10px 10px 0;
+    }
+    .input-group-text {
+        border-radius: 10px 0 0 10px;
+    }
+    .form-control:focus {
+        box-shadow: none;
+        border-color: #198754;
+    }
+    .hover-effect:hover {
+        transform: translateY(-2px);
+        background-color: #157347;
+    }
+</style>
+{% endblock %}

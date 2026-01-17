@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .service-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+    .service-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+        background-color: #f9fff9;
+        border-color: #28a745 !important;
+    }
+    .modal-header {
+        background-color: #198754; /* Bootstrap Success Color */
+        color: white;
+    }
+    .btn-close {
+        filter: invert(1);
+    }
+</style>
+
+<div id="agroCarousel" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=1000&auto=format&fit=crop" class="d-block w-100" style="height: 500px; object-fit: cover;" alt="Farming">
+            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                <h2>প্রযুক্তির ছোঁয়ায় আধুনিক কৃষি</h2>
+                <p>আমাদের AI এর মাধ্যমে ফসলের রোগ নির্ণয় করুন নিমিষেই।</p>
+                <a href="{% url 'register' %}" class="btn btn-success btn-lg">শুরু করুন</a>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1000&auto=format&fit=crop" class="d-block w-100" style="height: 500px; object-fit: cover;" alt="Field">
+            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                <h2>কৃষক বাঁচলে বাঁচবে দেশ</h2>
+                <p>বিশেষজ্ঞদের পরামর্শ নিন এবং উৎপাদন বাড়ান।</p>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#agroCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#agroCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<div class="container my-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-success">আমাদের সেবাসমূহ</h2>
+        <p class="text-muted">বিস্তারিত জানতে নিচের কার্ডগুলোতে ক্লিক করুন</p>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 text-center p-4 service-card" data-bs-toggle="modal" data-bs-target="#diseaseModal">
+                <div class="mb-3"><i class="fas fa-camera fa-3x text-success"></i></div>
+                <h4>রোগ শনাক্তকরণ</h4>
+                <p>ফসলের ছবি তুলুন এবং AI এর মাধ্যমে রোগ নির্ণয় করুন।</p>
+                <small class="text-success fw-bold">বিস্তারিত দেখুন <i class="fas fa-arrow-right"></i></small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 text-center p-4 service-card" data-bs-toggle="modal" data-bs-target="#chatbotModal">
+                <div class="mb-3"><i class="fas fa-comments fa-3x text-primary"></i></div>
+                <h4>AI চ্যাটবট</h4>
+                <p>যেকোনো কৃষি বিষয়ক প্রশ্ন করুন আমাদের স্মার্ট চ্যাটবটকে।</p>
+                <small class="text-primary fw-bold">বিস্তারিত দেখুন <i class="fas fa-arrow-right"></i></small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 text-center p-4 service-card" data-bs-toggle="modal" data-bs-target="#forumModal">
+                <div class="mb-3"><i class="fas fa-users fa-3x text-warning"></i></div>
+                <h4>কমিউনিটি ফোরাম</h4>
+                <p>অন্যান্য কৃষকদের সাথে অভিজ্ঞতা শেয়ার করুন।</p>
+                <small class="text-warning fw-bold">বিস্তারিত দেখুন <i class="fas fa-arrow-right"></i></small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="diseaseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-leaf me-2"></i> এআই রোগ শনাক্তকরণ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>আমাদের এই ফিচারের মাধ্যমে আপনি খুব সহজেই আপনার ফসলের স্বাস্থ্য পরীক্ষা করতে পারবেন।</p>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> আক্রান্ত পাতার ছবি আপলোড করুন।</li>
+                    <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> মাত্র কয়েক সেকেন্ডে রোগের নাম জানুন।</li>
+                    <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> রোগের প্রতিকার এবং ঔষধের পরামর্শ নিন।</li>
+                    <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> ৯৫% এর বেশি নির্ভুল ফলাফল।</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">বন্ধ করুন</button>
+                <a href="{% url 'detection_list' %}" class="btn btn-success">পরীক্ষা করুন</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="chatbotModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-robot me-2"></i> স্মার্ট কৃষি সহকারী</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>আপনার ব্যক্তিগত কৃষি বিজ্ঞানী এখন আপনার হাতের মুঠোয়। ২৪/৭ যেকোনো সময় পরামর্শ নিন।</p>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><i class="fas fa-check text-primary me-2"></i> সার ও সেচ ব্যবস্থাপনা সম্পর্কে জানুন।</li>
+                    <li class="list-group-item"><i class="fas fa-check text-primary me-2"></i> আবহাওয়া অনুযায়ী ফসলের যত্ন।</li>
+                    <li class="list-group-item"><i class="fas fa-check text-primary me-2"></i> আধুনিক চাষাবাদ পদ্ধতি সম্পর্কে প্রশ্ন করুন।</li>
+                    <li class="list-group-item"><i class="fas fa-check text-primary me-2"></i> বাংলা ভাষায় সহজ সমাধান।</li>
+                </ul>
+            </div>
+<div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">বন্ধ করুন</button>
+                
+                <a href="/chat" class="btn btn-primary">
+                    <i class="fas fa-comment-dots me-2"></i>চ্যাট শুরু করুন
+                </a>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="forumModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title"><i class="fas fa-users me-2"></i> কৃষক কমিউনিটি</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>একা নন, আমরা সবাই একসাথে। সারাদেশের কৃষকদের সাথে যুক্ত হোন এবং জ্ঞান শেয়ার করুন।</p>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><i class="fas fa-check text-warning me-2"></i> আপনার সমস্যা বা সফলতার গল্প পোস্ট করুন।</li>
+                    <li class="list-group-item"><i class="fas fa-check text-warning me-2"></i> অভিজ্ঞ কৃষকদের থেকে পরামর্শ নিন।</li>
+                    <li class="list-group-item"><i class="fas fa-check text-warning me-2"></i> কৃষি পণ্য কেনা-বেচার আলোচনা।</li>
+                    <li class="list-group-item"><i class="fas fa-check text-warning me-2"></i> নতুন কৃষি প্রযুক্তি সম্পর্কে জানুন।</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">বন্ধ করুন</button>
+                <a href="{% url 'forum_feed' %}" class="btn btn-warning">ফোরামে যান</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

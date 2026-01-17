@@ -1,0 +1,212 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>কৃষি-AI | {% block title %}স্বাগতম{% endblock %}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* =========================================
+           CUSTOM THEME COLORS
+           ========================================= */
+        :root {
+            --primary-green: #2ecc71;
+            --dark-green: #27ae60;
+            --soil-brown: #d35400;
+        }
+        
+        body { 
+            font-family: 'SolaimanLipi', 'Arial', sans-serif; 
+            background-color: #f9fdf9; 
+        }
+        
+        /* =========================================
+           NAVBAR STYLING
+           ========================================= */
+        .navbar { 
+            background-color: var(--dark-green); 
+        }
+        
+        .navbar-brand, .nav-link { 
+            color: white !important; 
+            font-weight: bold; 
+        }
+        
+        /* =========================================
+           DROPDOWN MENU FIXES
+           ========================================= */
+        .dropdown-menu { 
+            border: none; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+            padding: 0;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .dropdown-item { 
+            color: #333 !important; /* Force text to be dark grey */
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex; /* Aligns icon and text */
+            align-items: center;
+        }
+        
+        .dropdown-item:hover { 
+            background-color: #e8f5e9; /* Light green hover */
+            color: var(--dark-green) !important; 
+            padding-left: 25px; /* Slight slide effect */
+        }
+        
+        /* Icon Styling inside Dropdown */
+        .dropdown-item i { 
+            width: 25px; 
+            text-align: center; 
+            margin-right: 10px;
+        }
+
+        /* =========================================
+           BUTTONS & FOOTER
+           ========================================= */
+        .btn-custom { 
+            background-color: var(--soil-brown); 
+            color: white; 
+            border-radius: 20px; 
+        }
+        
+        .btn-custom:hover { 
+            background-color: #a04000; 
+            color: white; 
+        }
+        
+        .footer { 
+            background-color: #1e8449; 
+            color: white; 
+            padding: 20px 0; 
+            margin-top: 50px; 
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-leaf"></i> কৃষি-AI সহকারী
+            </a>
+            
+            <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">হোম</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'detection_list' %}">রোগ শনাক্তকরণ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'forum_feed' %}">ফোরাম</a></li>
+                    
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown ms-3">
+                            <a class="nav-link dropdown-toggle bg-white text-success rounded-pill px-3 shadow-sm" href="#" role="button" data-bs-toggle="dropdown">
+                                {% if user.profile_picture %}
+                                    <img src="{{ user.profile_picture.url }}" class="rounded-circle" width="25" height="25" style="object-fit: cover;">
+                                {% else %}
+                                    <i class="fas fa-user-circle text-success fs-5 align-middle"></i> 
+                                {% endif %}
+                                <span class="ms-1">{{ user.first_name }}</span>
+                            </a>
+                            
+                            <ul class="dropdown-menu dropdown-menu-end animate slideIn">
+                                <li class="bg-light p-3 text-center border-bottom">
+                                    <small class="text-muted text-uppercase fw-bold" style="font-size: 11px;">বর্তমান ব্যালেন্স</small>
+                                    <h4 class="text-success fw-bold mb-0">৳ {{ user.current_balance }}</h4>
+                                </li>
+
+                                {% if user.is_superuser or user.is_staff %}
+                                <li>
+                                    <a class="dropdown-item bg-warning bg-opacity-10 text-dark fw-bold" href="/admin/" target="_blank">
+                                        <i class="fas fa-user-shield text-warning"></i> অ্যাডমিন প্যানেল
+                                    </a>
+                                </li>
+                                {% endif %}
+                                <li>
+                                    <a class="dropdown-item mt-2" href="{% url 'user_dashboard' %}">
+                                        <i class="fas fa-tachometer-alt text-muted"></i> ড্যাশবোর্ড
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'profile_settings' %}">
+                                        <i class="fas fa-user text-muted"></i> প্রোফাইল
+                                    </a>
+                                </li>
+                                
+                                <li><hr class="dropdown-divider"></li>
+                                
+                                <li>
+                                    <form action="{% url 'logout' %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger fw-bold">
+                                            <i class="fas fa-sign-out-alt"></i> লগআউট
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item ms-2">
+                            <a href="{% url 'login' %}" class="btn btn-light text-success btn-sm mt-1 fw-bold shadow-sm">
+                                <i class="fas fa-sign-in-alt"></i> লগইন
+                            </a>
+                        </li>
+                        <li class="nav-item ms-2">
+                            <a href="{% url 'register' %}" class="btn btn-custom btn-sm mt-1 fw-bold shadow-sm">
+                                <i class="fas fa-user-plus"></i> নিবন্ধন করুন
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div style="min-height: 80vh;">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer text-center">
+    <div class="container">
+        <p class="mb-1 fw-bold">&copy; ২০২৬ কৃষি-AI সহকারী সিস্টেম। সর্বস্বত্ব সংরক্ষিত।</p>
+        <p class="small opacity-75">কৃষকের পাশে, সর্বক্ষণ।</p>
+        
+        <div class="mt-2">
+            <a href="https://www.facebook.com/samiul.alom.304137" 
+               class="text-white me-3 text-decoration-none" 
+               target="_blank">
+                <i class="fab fa-facebook"></i>
+            </a>
+
+            <a href="https://www.linkedin.com/in/your-linkedin-username" 
+               class="text-white me-3 text-decoration-none" 
+               target="_blank">
+                <i class="fab fa-linkedin-in"></i>
+            </a>
+
+            <a href="mailto:samiulalom090@gmail.com" 
+               class="text-white text-decoration-none">
+                <i class="fas fa-envelope"></i>
+            </a>
+        </div>
+    </div>
+</footer>
+    {% if user.is_authenticated %}
+        {% include 'chatbot/chat_widget.html' %}
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

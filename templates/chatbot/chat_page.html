@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}এগ্রি-বট (Full Screen){% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background-color: #f0f2f5; min-height: 90vh;">
+    <div class="container h-100">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden" style="height: 80vh;">
+                    
+                    <div class="card-header bg-success text-white p-3 d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-robot fa-2x me-3"></i>
+                            <div>
+                                <h5 class="mb-0 fw-bold">এগ্রি-বট (Agri Bot)</h5>
+                                <small>আপনার ব্যক্তিগত কৃষি বিশেষজ্ঞ</small>
+                            </div>
+                        </div>
+                        <a href="{% url 'user_dashboard' %}" class="btn btn-outline-light rounded-pill"><i class="fas fa-arrow-left"></i> ড্যাশবোর্ড</a>
+                    </div>
+
+                    <div class="card-body p-4 bg-light overflow-auto" id="full-chat-box" style="scroll-behavior: smooth;">
+                        {% for msg in chat_history %}
+                            {% if msg.sender == 'USER' %}
+                                <div class="d-flex justify-content-end mb-3">
+                                    <div class="bg-success text-white p-3 rounded-3 shadow-sm" style="max-width: 75%; border-radius: 15px 15px 0 15px;">{{ msg.text }}</div>
+                                </div>
+                            {% else %}
+                                <div class="d-flex justify-content-start mb-3">
+                                    <div class="me-2"><i class="fas fa-robot text-success fa-2x"></i></div>
+                                    <div class="bg-white text-dark p-3 border rounded-3 shadow-sm" style="max-width: 75%; border-radius: 15px 15px 15px 0;">{{ msg.text|safe|linebreaksbr }}</div>
+                                </div>
+                            {% endif %}
+                        {% empty %}
+                            <div class="text-center text-muted mt-5">
+                                <i class="fas fa-leaf fa-3x mb-3 text-success"></i>
+                                <h4>স্বাগতম, {{ user.first_name }}!</h4>
+                                <p>আপনার কৃষি বিষয়ক যেকোনো প্রশ্ন এখানে করতে পারেন।</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="card-footer bg-white p-3">
+                        <div class="input-group input-group-lg">
+                            <input type="text" id="full-input" class="form-control" placeholder="প্রশ্ন লিখুন..." onkeypress="handleFullEnter(event)">
+                            <button class="btn btn-success" onclick="sendFullMessage()"><i class="fas fa-paper-plane"></i> পাঠান</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const fullBox = document.getElementById('full-chat-box');
+    fullBox.scrollTop = fullBox.scrollHeight;
+
+    function handleFullEnter(e) { if (e.key === 'Enter') sendFullMessage(); }
+
+    // ✅ টেক্সট ফরম্যাটিং ফাংশন
+    function formatMessage(text) {
+        let formatted = text;
+        formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'); // Bold
+        formatted = formatted.replace(/\n/g, '<br>'); // Newlines
+        formatted = formatted.replace(/^\* /gm, '• '); // Bullets
+        return formatted;
+    }
+
+    function sendFullMessage() {
+        const input = document.getElementById('full-input');
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        // ইউজার মেসেজ
+        fullBox.innerHTML += `<div class="d-flex justify-content-end mb-3"><div class="bg-success text-white p-3 rounded-3 shadow-sm" style="max-width: 75%; border-radius: 15px 15px 0 15px;">${msg}</div></div>`;
+        input.value = '';
+        fullBox.scrollTop = fullBox.scrollHeight;
+
+        // লোডিং
+        const loadingId = 'loading-' + Date.now();
+        fullBox.innerHTML += `<div class="d-flex justify-content-start mb-3" id="${loadingId}"><div class="me-2"><i class="fas fa-robot text-success fa-2x"></i></div><div class="bg-white p-3 border rounded-3 text-muted"><i>ভাবছে...</i></div></div>`;
+        fullBox.scrollTop = fullBox.scrollHeight;
+
+        fetch('/chat/ask/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'},
+            body: JSON.stringify({ 'message': msg })
+        })
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById(loadingId).remove();
+            
+            // ✅ ফরম্যাটেড রেসপন্স
+            let cleanResponse = formatMessage(data.response);
+
+            // বট মেসেজ
+            fullBox.innerHTML += `<div class="d-flex justify-content-start mb-3"><div class="me-2"><i class="fas fa-robot text-success fa-2x"></i></div><div class="bg-white p-3 border rounded-3 shadow-sm" style="max-width: 75%; border-radius: 15px 15px 15px 0;">${cleanResponse}</div></div>`;
+            fullBox.scrollTop = fullBox.scrollHeight;
+        });
+    }
+</script>
+{% endblock %}

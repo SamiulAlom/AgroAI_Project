@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    /* কন্টেন্ট ডিলিট হলে ক্রস-লাইন স্টাইল */
+    .deleted-content {
+        text-decoration: line-through;
+        opacity: 0.6;
+    }
+    .badge-auto {
+        background-color: #6c757d;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+    }
+    .bg-soft-danger {
+        background-color: #fff5f5 !important;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-danger mb-0"><i class="fas fa-shield-alt"></i> Abusive Content Detector</h3>
+            <p class="text-muted small mb-0">এআই ভিত্তিক অশালীন কন্টেন্ট মডারেশন ড্যাশবোর্ড</p>
+        </div>
+        <button id="scanBtn" class="btn btn-primary rounded-pill px-4 shadow-sm">
+            <i class="fas fa-sync-alt me-2"></i> সিস্টেম স্ক্যান শুরু করুন
+        </button>
+    </div>
+
+    <div id="scanAlert" class="alert alert-info d-none rounded-4 border-0 shadow-sm mb-4">
+        <div class="d-flex align-items-center">
+            <div class="spinner-border spinner-border-sm me-3 text-primary"></div>
+            <span id="statusMsg">মডেল রান হচ্ছে... ডাটা এনালাইসিস করা হচ্ছে। দয়া করে অপেক্ষা করুন।</span>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-4">ইউজার</th>
+                            <th>টাইপ</th>
+                            <th>কন্টেন্ট</th>
+                            <th>স্কোর</th>
+                            <th>মোড</th>
+                            <th class="text-end pe-4">অ্যাকশন</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr class="{% if log.is_auto_banned %}bg-soft-danger{% endif %}">
+                            <td class="ps-4">
+                                <span class="fw-bold">{{ log.user.mobile_number }}</span>
+                                {% if log.user.is_ban %}
+                                    <br><span class="badge bg-danger border-0">BANNED</span>
+                                {% else %}
+                                    <br><span class="badge bg-success border-0">ACTIVE</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge bg-light text-dark border small">{{ log.content_type }}</span></td>
+                            <td class="small" style="max-width: 350px;">
+                                {% if log.is_auto_banned %}
+                                    <span class="deleted-content text-muted">{{ log.content }}</span>
+                                    <br><small class="text-danger fw-bold"><i class="fas fa-trash-alt"></i> Auto-deleted for high abuse</small>
+                                {% else %}
+                                    {{ log.content }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="fw-bold {% if log.confidence >= 80 %}text-danger{% else %}text-warning{% endif %}">
+                                    {{ log.confidence|floatformat:1 }}%
+                                </span>
+                            </td>
+                            <td>
+                                {% if log.is_auto_banned %}
+                                    <span class="badge badge-auto text-white">Auto Mod</span>
+                                {% else %}
+                                    <span class="badge bg-info text-white" style="font-size: 0.7rem;">Manual</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4">
+                                {% if log.user.is_ban %}
+                                    <button class="btn btn-sm btn-secondary rounded-pill disabled" disabled><i class="fas fa-user-slash"></i> ব্যান করা আছে</button>
+                                {% else %}
+                                    <a href="{% url 'manual_ban' log.user.id %}" class="btn btn-sm btn-outline-danger rounded-pill px-3 shadow-sm">ব্যান করুন</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-check-circle fa-3x d-block mb-3 opacity-25"></i>
+                                এখনো কোনো কুরুচিপূর্ণ কন্টেন্ট পাওয়া যায়নি।
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('scanBtn').addEventListener('click', function() {
+    const btn = this;
+    const alertBox = document.getElementById('scanAlert');
+    const statusMsg = document.getElementById('statusMsg');
+
+    if(!confirm("আপনি কি নিশ্চিত যে পুরো ডাটাবেস স্ক্যান করতে চান? এটি কিছু সময় নিতে পারে।")) return;
+
+    btn.disabled = true;
+    alertBox.classList.remove('d-none');
+    
+    fetch("{% url 'run_full_scan' %}")
+        .then(response => response.json())
+        .then(data => {
+            statusMsg.innerHTML = `<i class="fas fa-check-circle me-2"></i> স্ক্যান সম্পন্ন! মোট ${data.scanned}টি কন্টেন্ট চেক করা হয়েছে। অটো-ব্যান হয়েছে: ${data.auto_banned} জন। রিফ্রেশ হচ্ছে...`;
+            setTimeout(() => {
+                location.reload(); 
+            }, 3000);
+        })
+        .catch(error => {
+            alert("মডেল কানেকশনে সমস্যা হয়েছে! নিশ্চিত করুন TensorFlow সার্ভার চালু আছে।");
+            btn.disabled = false;
+            alertBox.classList.add('d-none');
+        });
+});
+</script>
+{% endblock %}

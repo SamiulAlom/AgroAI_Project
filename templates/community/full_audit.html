@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+
+    {% if messages %}
+    <div class="row justify-content-center mb-4">
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm rounded-4 border-0" role="alert">
+                <div class="d-flex align-items-center">
+                    <div class="fs-4 me-3">
+                        {% if message.tags == 'success' %}
+                            <i class="fas fa-check-circle"></i>
+                        {% elif message.tags == 'error' %}
+                            <i class="fas fa-exclamation-triangle"></i>
+                        {% elif message.tags == 'warning' %}
+                            <i class="fas fa-exclamation-circle"></i>
+                        {% else %}
+                            <i class="fas fa-info-circle"></i>
+                        {% endif %}
+                    </div>
+                    <div class="fw-bold">
+                        {{ message }}
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-success"><i class="fas fa-search"></i> কন্টেন্ট অডিট প্যানেল</h3>
+        <span class="badge bg-dark rounded-pill px-3">Total Items: {{ all_data|length }}</span>
+    </div>
+
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">ইউজার ও তারিখ</th>
+                        <th>টাইপ</th>
+                        <th>কন্টেন্ট</th>
+                        <th>BERT স্কোর</th>
+                        <th class="text-end pe-4">প্রেডিকশন</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in all_data %}
+                    <tr {% if item.is_abusive %}style="background-color: #fff0f0;"{% endif %}>
+                        <td class="ps-4">
+                            <span class="fw-bold text-dark">{{ item.user.mobile_number }}</span><br>
+                            <small class="text-muted" style="font-size: 11px;">{{ item.created_at|date:"d M, H:i" }}</small>
+                        </td>
+                        <td><span class="badge bg-light text-dark border small">{{ item.type }}</span></td>
+                        <td style="max-width: 400px;" class="small">
+                            {{ item.content }}
+                        </td>
+                        <td>
+                            <div class="progress" style="height: 8px; width: 80px;">
+                                <div class="progress-bar {% if item.is_abusive %}bg-danger{% else %}bg-success{% endif %}" 
+                                     role="progressbar" style="width: {{ item.score }}%"></div>
+                            </div>
+                            <small class="fw-bold">{{ item.score|floatformat:1 }}%</small>
+                        </td>
+                        <td class="text-end pe-4">
+                            {% if item.is_abusive %}
+                                <span class="badge bg-danger rounded-pill px-3">ABUSIVE</span>
+                            {% else %}
+                                <span class="badge bg-success rounded-pill px-3">NORMAL</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="card border-0 shadow-lg rounded-4 p-5 mx-auto" style="max-width: 500px; background: #fffdf5;">
+        <div class="mb-4">
+            <div class="spinner-border text-warning" role="status" style="width: 3.5rem; height: 3.5rem; border-width: 5px;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+        
+        <h3 class="fw-bold text-dark mb-2">পেমেন্ট যাচাই করা হচ্ছে</h3>
+        <p class="text-muted">আপনার পেমেন্টটি এখনো গেটওয়েতে <strong>Pending</strong> অবস্থায় আছে। আপনার মোবাইল ব্যাংকিং অ্যাপ থেকে পেমেন্ট সফল হলে এই পেজটি রিফ্রেশ করুন।</p>
+        
+        <div class="alert alert-warning border-0 rounded-4 py-3 mb-4">
+            <small class="d-block text-uppercase fw-bold opacity-75">পেমেন্ট আইডি</small>
+            <span class="fs-5 fw-mono">#{{ pp_id }}</span>
+        </div>
+
+        <div class="d-grid gap-2">
+            <a href="{% url 'payment_success' %}?pp_id={{ pp_id }}" class="btn btn-warning btn-lg rounded-pill fw-bold shadow-sm">
+                <i class="fas fa-sync-alt me-2"></i> স্ট্যাটাস রিফ্রেশ করুন
+            </button>
+            <a href="{% url 'transaction_history' %}" class="btn btn-link text-muted text-decoration-none small">লেনদেনের ইতিহাসে ফিরে যান</a>
+        </div>
+        
+        <p class="mt-4 x-small text-muted font-italic">* ব্যালেন্স যোগ হতে সাধারণত ১-৫ মিনিট সময় লাগতে পারে।</p>
+    </div>
+</div>
+{% endblock %}

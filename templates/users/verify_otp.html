@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}OTP যাচাইকরণ{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-success text-white text-center py-3">
+                    <h4 class="mb-0"><i class="fas fa-shield-alt"></i> কোড যাচাইকরণ</h4>
+                </div>
+                <div class="card-body p-5 text-center">
+                    
+                    <div class="mb-4">
+                        <i class="fas fa-envelope-open-text fa-4x text-success"></i>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show small" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    <h5>আপনার ইমেইল চেক করুন</h5>
+                    <p class="text-muted">আমরা আপনার ইমেইলে একটি কোড পাঠিয়েছি। অ্যাকাউন্ট চালু করতে সেটি নিচে লিখুন।</p>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <input type="text" name="otp_input" class="form-control form-control-lg text-center fw-bold" 
+                                   placeholder="XXXXXX" maxlength="6" required 
+                                   style="letter-spacing: 5px; font-size: 24px;">
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg rounded-pill">
+                                যাচাই করুন
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center bg-white border-0 pb-3">
+                    <small class="text-muted">কোড পাননি? <a href="#" class="text-success fw-bold">পুনরায় পাঠান</a></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

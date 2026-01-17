@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}ব্যালেন্স রিচার্জ - কৃষি AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="bg-success text-white py-3 text-center">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-wallet me-2"></i>ব্যালেন্স রিচার্জ</h5>
+                </div>
+                <div class="card-body p-4">
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} py-2 text-center small shadow-sm mb-3">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-success small">পরিমাণ (BDT)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-success">৳</span>
+                                <input type="number" name="amount" class="form-control border-start-0 py-2" placeholder="৫০০" required min="10">
+                            </div>
+                            <div class="form-text x-small mt-2">কমপক্ষে ১০ টাকা রিচার্জ করা যাবে।</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-lg w-100 rounded-pill py-2 fw-bold shadow-sm hover-effect">
+                            পেমেন্ট শুরু করুন <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </form>
+
+                    <div class="mt-4 text-center">
+                        <p class="text-muted x-small mb-2">নিরাপদ পেমেন্ট গেটওয়ে</p>
+                        <img src="https://piprapay.com/assets/images/payment-methods.png" class="img-fluid opacity-75" style="max-height: 40px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .x-small { font-size: 0.75rem; }
+    .form-control:focus { box-shadow: none; border-color: #198754; }
+    .hover-effect:hover { transform: translateY(-2px); transition: 0.3s; }
+</style>
+{% endblock %}

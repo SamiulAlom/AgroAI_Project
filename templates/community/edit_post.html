@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}পোস্ট এডিট করুন{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold text-success mb-4">
+                        <i class="fas fa-edit me-2"></i> পোস্ট পরিবর্তন করুন
+                    </h4>
+                    
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">শিরোনাম</label>
+                            <input type="text" name="title" class="form-control rounded-3" value="{{ post.title }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">আপনার অভিজ্ঞতা বা সমস্যা</label>
+                            <textarea name="content" class="form-control rounded-3" rows="5" required>{{ post.content }}</textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">ছবি (পরিবর্তন করতে চাইলে)</label>
+                            {% if post.image %}
+                                <div class="mb-2">
+                                    <img src="{{ post.image.url }}" class="rounded shadow-sm" width="100">
+                                    <p class="small text-muted">বর্তমান ছবি</p>
+                                </div>
+                            {% endif %}
+                            <input type="file" name="image" class="form-control rounded-3">
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-success btn-lg rounded-pill">আপডেট করুন</button>
+                            <a href="{% url 'forum_feed' %}" class="btn btn-light rounded-pill">বাতিল করুন</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

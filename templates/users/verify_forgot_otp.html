@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}পাসওয়ার্ড পুনরুদ্ধারের কোড যাচাই করুন{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <div class="mb-4">
+                    <i class="fas fa-user-shield fa-4x text-success"></i>
+                </div>
+                <h3 class="fw-bold text-dark">ভেরিফিকেশন কোড</h3>
+                <p class="text-muted small">আপনার ইমেইল বা ফোন নম্বরে পাঠানো ৬ সংখ্যার কোডটি এখানে লিখুন।</p>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-4 mt-4">
+                        <input type="text" name="otp_input" 
+                               class="form-control form-control-lg text-center fw-bold rounded-pill shadow-sm" 
+                               placeholder="• • • • • •" 
+                               maxlength="6" 
+                               pattern="\d{6}" 
+                               required 
+                               style="letter-spacing: 10px; font-size: 24px; border: 2px solid #2ecc71;">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold py-2 shadow-sm">
+                        কোড যাচাই করুন
+                    </button>
+                </form>
+
+                <div class="mt-4">
+                    <p class="small text-muted mb-0">কোডটি পাননি?</p>
+                    <a href="{% url 'forgot_password' %}" class="text-decoration-none text-success small fw-bold">আবার চেষ্টা করুন</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input:focus {
+        border-color: #27ae60 !important;
+        box-shadow: 0 0 0 0.25rem rgba(46, 204, 113, 0.25) !important;
+    }
+</style>
+{% endblock %}

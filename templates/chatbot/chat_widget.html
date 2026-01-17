@@ -1,0 +1,157 @@
+{% load static %}
+
+<button id="chat-toggle-btn" onclick="toggleChat()" class="shadow-lg">
+    <i class="fas fa-robot fa-lg"></i>
+</button>
+
+<div id="chat-window" class="shadow-lg d-none">
+    
+    <div class="chat-header">
+        <div class="d-flex align-items-center">
+            <div class="bg-white rounded-circle p-1 me-2 text-success d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                <i class="fas fa-leaf"></i>
+            </div>
+            <div>
+                <h6 class="mb-0 fw-bold">এগ্রি-বট</h6>
+                <small class="opacity-75" style="font-size: 11px;">🟢 অনলাইন</small>
+            </div>
+        </div>
+        <div>
+            <a href="{% url 'chat_home' %}" class="btn btn-sm text-white" title="বড় করে দেখুন">
+                <i class="fas fa-expand"></i>
+            </a>
+            <button onclick="toggleChat()" class="btn btn-sm text-white"><i class="fas fa-times"></i></button>
+        </div>
+    </div>
+
+    <div id="widget-messages" class="chat-body">
+        
+        <div class="bot-msg-container">
+            <div class="bot-avatar"><i class="fas fa-robot text-success"></i></div>
+            <div class="bot-msg">আসসালামু আলাইকুম, {{ user.first_name }}! আমি এগ্রি-বট।</div>
+        </div>
+
+        {% for msg in widget_history %}
+            {% if msg.sender == 'USER' %}
+                <div class="user-msg-container">
+                    <div class="user-msg">{{ msg.text }}</div>
+                </div>
+            {% else %}
+                <div class="bot-msg-container">
+                    <div class="bot-avatar"><i class="fas fa-robot text-success"></i></div>
+                    <div class="bot-msg">{{ msg.text|safe|linebreaksbr }}</div>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+    </div>
+
+    <div class="chat-footer">
+        <div class="input-group">
+            <input type="text" id="widget-input" class="form-control border-0" placeholder="লিখুন..." onkeypress="handleWidgetEnter(event)">
+            <button class="btn btn-success send-btn" onclick="sendWidgetMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Button Animation & Position */
+    #chat-toggle-btn { 
+        position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; 
+        border-radius: 50%; background: linear-gradient(135deg, #2ecc71, #27ae60); 
+        color: white; border: none; cursor: pointer; z-index: 9999; 
+        box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4);
+        transition: transform 0.3s;
+    }
+    #chat-toggle-btn:hover { transform: scale(1.1); }
+
+    /* Widget Box */
+    #chat-window { 
+        position: fixed; bottom: 100px; right: 30px; width: 340px; height: 450px; 
+        background: #f9fdf9; z-index: 9999; display: flex; flex-direction: column; 
+        border-radius: 15px; border: 1px solid #e0e0e0; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    /* Internal Layout */
+    .chat-header { background: linear-gradient(135deg, #27ae60, #1e8449); color: white; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; border-radius: 15px 15px 0 0; }
+    .chat-body { flex: 1; padding: 15px; overflow-y: auto; background: #f4f6f0; scroll-behavior: smooth; }
+    
+    /* Messages */
+    .bot-msg-container { display: flex; align-items: flex-end; margin-bottom: 12px; }
+    .bot-avatar { width: 30px; height: 30px; margin-right: 8px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .bot-msg { background: white; padding: 10px 14px; border-radius: 15px 15px 15px 2px; font-size: 13px; max-width: 80%; box-shadow: 0 1px 3px rgba(0,0,0,0.05); color: #333; }
+    
+    .user-msg-container { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+    .user-msg { background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; padding: 10px 14px; border-radius: 15px 15px 2px 15px; font-size: 13px; max-width: 80%; box-shadow: 0 2px 5px rgba(46, 204, 113, 0.3); }
+
+    .chat-footer { padding: 12px; background: white; border-top: 1px solid #eee; border-radius: 0 0 15px 15px; }
+    .chat-footer input { background: #f8f9fa; border-radius: 20px 0 0 20px; padding: 10px 15px; font-size: 14px; }
+    .send-btn { border-radius: 0 20px 20px 0; padding: 0 15px; }
+
+    .d-none { display: none !important; }
+</style>
+
+<script>
+    // 1. Auto-scroll to bottom on load
+    document.addEventListener("DOMContentLoaded", function() {
+        const box = document.getElementById('widget-messages');
+        box.scrollTop = box.scrollHeight;
+    });
+
+    function toggleChat() { 
+        const win = document.getElementById('chat-window');
+        win.classList.toggle('d-none');
+        // Scroll to bottom when opening
+        if (!win.classList.contains('d-none')) {
+            const box = document.getElementById('widget-messages');
+            box.scrollTop = box.scrollHeight;
+        }
+    }
+
+    function handleWidgetEnter(e) { if (e.key === 'Enter') sendWidgetMessage(); }
+
+    function formatMessage(text) {
+        let formatted = text;
+        formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        formatted = formatted.replace(/\n/g, '<br>');
+        formatted = formatted.replace(/^\* /gm, '• ');
+        return formatted;
+    }
+
+    function sendWidgetMessage() {
+        const input = document.getElementById('widget-input');
+        const msg = input.value.trim();
+        const box = document.getElementById('widget-messages');
+        if (!msg) return;
+
+        // Add User Message
+        box.innerHTML += `<div class="user-msg-container"><div class="user-msg">${msg}</div></div>`;
+        input.value = '';
+        box.scrollTop = box.scrollHeight;
+
+        // Loading
+        const loadId = 'wid-load-' + Date.now();
+        box.innerHTML += `<div class="bot-msg-container" id="${loadId}"><div class="bot-avatar"><i class="fas fa-robot text-success"></i></div><div class="bot-msg text-muted"><i>লিখছে...</i></div></div>`;
+        box.scrollTop = box.scrollHeight;
+
+        // API Call
+        fetch('/chat/ask/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'},
+            body: JSON.stringify({ 'message': msg })
+        })
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById(loadId).remove();
+            let clean = formatMessage(data.response);
+            box.innerHTML += `<div class="bot-msg-container"><div class="bot-avatar"><i class="fas fa-robot text-success"></i></div><div class="bot-msg">${clean}</div></div>`;
+            box.scrollTop = box.scrollHeight;
+        })
+        .catch(err => {
+            document.getElementById(loadId).innerHTML = '<span class="text-danger small">Error</span>';
+        });
+    }
+</script>

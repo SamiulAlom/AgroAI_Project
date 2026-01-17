@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}কৃষক নিউজফিড{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    {% if messages %}
+    <div class="row justify-content-center mb-3">
+        <div class="col-md-8">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm rounded-4 border-0" role="alert">
+                <div class="d-flex align-items-center">
+                    <div class="fs-4 me-3">
+                        {% if message.tags == 'success' %}
+                            <i class="fas fa-check-circle"></i>
+                        {% elif message.tags == 'error' %}
+                            <i class="fas fa-exclamation-triangle"></i>
+                        {% elif message.tags == 'warning' %}
+                            <i class="fas fa-exclamation-circle"></i>
+                        {% else %}
+                            <i class="fas fa-info-circle"></i>
+                        {% endif %}
+                    </div>
+                    <div>
+                        {{ message }}
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-8">
+            <form action="{% url 'forum_feed' %}" method="GET" class="input-group shadow-sm rounded-pill overflow-hidden bg-white border">
+                <span class="input-group-text bg-white border-0 ps-4">
+                    <i class="fas fa-search text-success"></i>
+                </span>
+                <input type="text" name="search" class="form-control border-0 py-3" 
+                       placeholder="শিরোনাম বা বিষয় লিখে সার্চ করুন..." 
+                       value="{{ search_query|default:'' }}">
+                <button class="btn btn-success px-4 fw-bold" type="submit">খুঁজুন</button>
+            </form>
+            
+            {% if search_query %}
+                <div class="mt-2 ps-3">
+                    <small class="text-muted">
+                        "{{ search_query }}" এর ফলাফল দেখানো হচ্ছে... 
+                        <a href="{% url 'forum_feed' %}" class="text-danger text-decoration-none ms-2 fw-bold">মুছে ফেলুন</a>
+                    </small>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            
+            <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: linear-gradient(45deg, #27ae60, #2ecc71);">
+                <div class="card-body p-3 d-flex align-items-center justify-content-between text-white">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white bg-opacity-25 rounded-circle p-2 me-3">
+                            <i class="fas fa-user-cog fa-lg"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">আপনার পোস্টগুলো পরিচালনা করুন</h6>
+                            <small class="opacity-75">এডিট বা ডিলিট করতে পারবেন</small>
+                        </div>
+                    </div>
+                    <a href="{% url 'my_posts' %}" class="btn btn-light rounded-pill px-4 fw-bold text-success shadow-sm">ম্যানেজ করুন</a>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4 rounded-4 border-0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-success mb-3">নতুন কিছু শেয়ার করুন</h5>
+                    <form method="POST" enctype="multipart/form-data" action="{% url 'forum_feed' %}">
+                        {% csrf_token %}
+                        <input type="text" name="title" class="form-control mb-2 rounded-3 border-light bg-light" placeholder="পোস্টের শিরোনাম..." required>
+                        <textarea name="content" class="form-control mb-2 rounded-3 border-light bg-light" rows="3" placeholder="আপনার সমস্যা বা অভিজ্ঞতা বিস্তারিত লিখুন..." required></textarea>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="input-group input-group-sm w-50">
+                                <label class="input-group-text bg-light border-0 rounded-start-3" for="postImg"><i class="fas fa-image text-muted"></i></label>
+                                <input type="file" name="image" class="form-control border-0 bg-light rounded-end-3" id="postImg">
+                            </div>
+                            <button type="submit" class="btn btn-success px-4 rounded-pill fw-bold shadow-sm">পাবলিশ করুন</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% for post in posts %}
+            <div class="card shadow-sm mb-4 rounded-4 border-0 overflow-hidden post-card">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-2 shadow-sm" style="width: 45px; height: 45px; font-size: 1.2rem; font-weight: bold;">
+                                {{ post.user.first_name|first }}
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark">{{ post.user.get_full_name|default:post.user.username }}</h6>
+                                <small class="text-muted"><i class="far fa-clock me-1"></i>{{ post.created_at|timesince }} আগে</small>
+                            </div>
+                        </div>
+
+                        <div class="dropdown">
+                            <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-h fs-5"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+                                <li><a class="dropdown-item py-2" href="{% url 'post_detail' post.id %}"><i class="fas fa-expand me-2 text-primary"></i> বিস্তারিত দেখুন</a></li>
+                                {% if post.user == request.user %}
+                                    <li><a class="dropdown-item py-2" href="{% url 'edit_post' post.id %}"><i class="fas fa-edit me-2 text-warning"></i> এডিট করুন</a></li>
+                                    <li><button class="dropdown-item py-2 text-danger" onclick="openDeleteModal('{% url 'delete_post' post.id %}')"><i class="fas fa-trash-alt me-2"></i> ডিলিট করুন</button></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><button class="dropdown-item py-2" onclick="copyToClipboard('{{ request.scheme }}://{{ request.get_host }}{% url 'post_detail' post.id %}')"><i class="fas fa-copy me-2 text-info"></i> লিঙ্ক কপি করুন</button></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'post_detail' post.id %}" class="text-decoration-none text-dark">
+                        <h5 class="fw-bold mb-2">{{ post.title }}</h5>
+                        <p class="mb-3 text-secondary">{{ post.content|truncatewords:40 }}</p>
+                    </a>
+                    
+                    {% if post.image %}
+                        <img src="{{ post.image.url }}" class="img-fluid rounded-3 mb-3 w-100 shadow-sm" style="max-height: 450px; object-fit: cover;">
+                    {% endif %}
+
+                    <div class="border-top border-bottom py-2 d-flex justify-content-around">
+                        
+                        <button class="btn btn-link text-decoration-none fw-bold hover-scale like-btn p-0 border-0" 
+                                data-post-id="{{ post.id }}" 
+                                data-url="{% url 'like_post' post.id %}" 
+                                style="color: inherit;">
+                            <i id="like-icon-{{ post.id }}" class="fas fa-thumbs-up me-1 {% if request.user in post.likes.all %}text-primary{% else %}text-muted{% endif %}"></i>
+                            <span id="like-count-{{ post.id }}" class="{% if request.user in post.likes.all %}text-primary{% else %}text-muted{% endif %}">{{ post.total_likes }}</span>
+                        </button>
+
+                        <a href="{% url 'post_detail' post.id %}" class="text-decoration-none text-muted fw-bold hover-scale">
+                            <i class="fas fa-comment-alt me-1"></i> {{ post.comments.count }}
+                        </a>
+                        <button class="btn btn-link p-0 text-decoration-none text-muted fw-bold hover-scale" onclick="copyToClipboard('{{ request.scheme }}://{{ request.get_host }}{% url 'post_detail' post.id %}')">
+                            <i class="fas fa-share me-1"></i> শেয়ার
+                        </button>
+                    </div>
+
+                    <div class="bg-light p-3 mt-3 rounded-3">
+                        {% for comment in post.comments.all|slice:":2" %}
+                        <div class="mb-2 pb-1 border-bottom border-white">
+                            <strong class="small text-success">{{ comment.user.first_name }}:</strong>
+                            <span class="small text-dark">{{ comment.content|truncatechars:100 }}</span>
+                        </div>
+                        {% endfor %}
+                        <form action="{% url 'add_comment' post.id %}" method="POST" class="mt-2 d-flex gap-2">
+                            {% csrf_token %}
+                            <input type="text" name="content" class="form-control form-control-sm rounded-pill border-0 shadow-sm" placeholder="একটি মন্তব্য লিখুন..." required>
+                            <button type="submit" class="btn btn-sm btn-primary rounded-circle"><i class="fas fa-paper-plane"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow rounded-4">
+            <div class="modal-body text-center p-4">
+                <div class="text-danger mb-3">
+                    <i class="fas fa-exclamation-circle fa-4x"></i>
+                </div>
+                <h5 class="fw-bold">মুছে ফেলতে চান?</h5>
+                <p class="text-muted small">একবার মুছে ফেললে এই পোস্টটি আর ফিরে পাওয়া যাবে না।</p>
+                <div class="d-grid gap-2">
+                    <a id="confirmDeleteBtn" href="#" class="btn btn-danger rounded-pill fw-bold">হ্যাঁ, মুছে ফেলুন</a>
+                    <button type="button" class="btn btn-light rounded-pill fw-bold" data-bs-dismiss="modal">না, থাক</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ✅ AJAX Script for Like Button
+    document.addEventListener("DOMContentLoaded", function() {
+        const likeButtons = document.querySelectorAll(".like-btn");
+
+        likeButtons.forEach(button => {
+            button.addEventListener("click", function(e) {
+                e.preventDefault(); // Prevent default reload behavior
+                
+                const postId = this.getAttribute("data-post-id");
+                const url = this.getAttribute("data-url");
+                const icon = document.getElementById(`like-icon-${postId}`);
+                const countSpan = document.getElementById(`like-count-${postId}`);
+
+                fetch(url, {
+                    method: "GET",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                        "Content-Type": "application/json"
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Update Count
+                    countSpan.innerText = data.total_likes;
+
+                    // Toggle Color Logic
+                    if (data.liked) {
+                        icon.classList.remove("text-muted");
+                        icon.classList.add("text-primary");
+                        countSpan.classList.remove("text-muted");
+                        countSpan.classList.add("text-primary");
+                    } else {
+                        icon.classList.remove("text-primary");
+                        icon.classList.add("text-muted");
+                        countSpan.classList.remove("text-primary");
+                        countSpan.classList.add("text-muted");
+                    }
+                })
+                .catch(error => console.error("Error:", error));
+            });
+        });
+    });
+
+    function openDeleteModal(deleteUrl) {
+        document.getElementById('confirmDeleteBtn').setAttribute('href', deleteUrl);
+        var myModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        myModal.show();
+    }
+
+    function copyToClipboard(url) {
+        navigator.clipboard.writeText(url).then(() => { showToast("পোস্টের লিঙ্কটি কপি করা হয়েছে!"); });
+    }
+
+    function showToast(message) {
+        const toast = document.createElement("div");
+        toast.innerHTML = `<i class="fas fa-check-circle me-2"></i> ${message}`;
+        Object.assign(toast.style, {
+            position: "fixed", bottom: "30px", right: "30px",
+            backgroundColor: "#1e8449", color: "white",
+            padding: "15px 30px", borderRadius: "12px",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
+            zIndex: "10000", fontWeight: "500", fontSize: "14px",
+            transition: "all 0.4s ease", transform: "translateY(100px)", opacity: "0"
+        });
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.style.transform = "translateY(0)"; toast.style.opacity = "1"; }, 100);
+        setTimeout(() => {
+            toast.style.transform = "translateY(20px)"; toast.style.opacity = "0";
+            setTimeout(() => { toast.remove(); }, 400);
+        }, 3500);
+    }
+</script>
+
+<style>
+    .hover-scale:hover { transform: scale(1.08); transition: 0.2s; }
+    .post-card { transition: 0.3s ease; border: 1px solid #f0f0f0 !important; }
+    .post-card:hover { border-color: #2ecc71 !important; }
+    .rounded-4 { border-radius: 1.2rem !important; }
+    .modal-content { border: none !important; }
+    .like-btn:focus { outline: none; box-shadow: none; } /* Remove focus border */
+</style>
+{% endblock %}

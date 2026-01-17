@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}রোগ শনাক্তকরণ সেবা{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5" style="background-color: #f8fcf8; min-height: 90vh;">
+    <div class="container">
+        
+        <div class="text-center mb-5">
+            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill mb-2 fw-bold">
+                <i class="fas fa-microscope"></i> AI এগ্রিকালচার ল্যাব
+            </span>
+            <h2 class="fw-bold text-dark">আপনার ফসল নির্বাচন করুন</h2>
+            <p class="text-muted mx-auto" style="max-width: 600px;">
+                নিচের তালিকা থেকে আপনার ফসল বেছে নিন এবং কৃত্রিম বুদ্ধিমত্তার মাধ্যমে মুহূর্তেই রোগ নির্ণয় করুন।
+            </p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            {% for crop in crops %}
+            <div class="col-md-4 col-lg-3 col-sm-6">
+                <div class="card h-100 border-0 shadow-sm hover-card rounded-4 text-center p-3">
+                    
+                    <div class="mx-auto mb-3 p-3 bg-light rounded-circle d-flex align-items-center justify-content-center" 
+                         style="width: 120px; height: 120px;">
+                        {% if crop.icon %}
+                            <img src="{{ crop.icon.url }}" class="img-fluid" style="max-height: 80px;" alt="{{ crop.name_en }}">
+                        {% else %}
+                            <i class="fas fa-seedling fa-3x text-success"></i>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-body p-0">
+                        <h4 class="fw-bold text-dark mb-1">{{ crop.name_bn }}</h4>
+                        <p class="text-muted small text-uppercase fw-bold mb-3">{{ crop.name_en }}</p>
+
+                        <div class="d-grid">
+                           <a href="{% url 'detect_crop_disease' crop.id %}" class="btn btn-outline-success rounded-pill fw-bold">
+    <i class="fas fa-camera me-1"></i> রোগ চেক করুন
+</a>
+                                <i class="fas fa-camera me-1"></i> রোগ চেক করুন
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="bg-white p-5 rounded-4 shadow-sm d-inline-block">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    <h4>কোনো সেবা চালু নেই</h4>
+                    <p class="text-muted">বর্তমানে সিস্টেমের রক্ষণাবেক্ষণ চলছে অথবা কোনো মডেল সক্রিয় নেই।</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* Card Hover Effect */
+    .hover-card {
+        transition: all 0.3s ease;
+        background: white;
+    }
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(46, 204, 113, 0.15) !important;
+        border: 1px solid #2ecc71 !important;
+    }
+</style>
+{% endblock %}

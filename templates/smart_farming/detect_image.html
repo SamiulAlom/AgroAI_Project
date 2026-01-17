@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ছবি আপলোড করুন - {{ crop.name_bn }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg rounded-4">
+                
+                <div class="card-header bg-success text-white text-center py-4 rounded-top-4">
+                    <h3 class="fw-bold mb-0"><i class="fas fa-camera"></i> ছবি আপলোড করুন</h3>
+                    <p class="mb-0 opacity-75">{{ crop.name_bn }} এর পাতার ছবি দিন</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-4 p-3 rounded-3 bg-light border">
+                        <span class="text-muted fw-bold">বর্তমান ব্যালেন্স:</span>
+                        <span class="fw-bold {% if user.current_balance < 1 %}text-danger{% else %}text-success{% endif %} fs-5">
+                            ৳ {{ user.current_balance }}
+                        </span>
+                    </div>
+
+                    {% if user.current_balance >= 1 %}
+                        
+                        <div class="alert alert-info text-center small mb-3">
+                            <i class="fas fa-info-circle"></i> এই সার্ভিসের জন্য <b>১.০০ টাকা</b> কাটা হবে।
+                        </div>
+
+                        <form method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            <div class="mb-4 text-center">
+                                <label for="imageUpload" class="d-block p-5 border-2 border-dashed rounded-4 bg-light cursor-pointer" id="dropZone" style="border-style: dashed; border-color: #2ecc71;">
+                                    <i class="fas fa-cloud-upload-alt fa-3x text-success mb-3"></i>
+                                    <h6 class="text-muted">ছবি এখানে ড্রপ করুন বা ক্লিক করুন</h6>
+                                    <input type="file" name="image" id="imageUpload" class="d-none" accept="image/*" required onchange="previewImage(event)">
+                                </label>
+                                <img id="preview" src="#" class="img-fluid rounded-3 mt-3 d-none shadow-sm" style="max-height: 250px;">
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success btn-lg rounded-pill fw-bold">
+                                    <i class="fas fa-search"></i> রোগ নির্ণয় করুন
+                                </button>
+                            </div>
+                        </form>
+
+                    {% else %}
+
+                        <div class="text-center py-4">
+                            <div class="mb-3">
+                                <span class="fa-stack fa-3x">
+                                    <i class="fas fa-circle fa-stack-2x text-danger opacity-25"></i>
+                                    <i class="fas fa-coins fa-stack-1x text-danger"></i>
+                                </span>
+                            </div>
+                            <h4 class="fw-bold text-danger">পর্যাপ্ত ব্যালেন্স নেই!</h4>
+                            <p class="text-muted mb-4">
+                                রোগ শনাক্ত করার জন্য আপনার অ্যাকাউন্টে ন্যূনতম <b>১.০০ টাকা</b> থাকতে হবে।
+                            </p>
+                            
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'user_dashboard' %}" class="btn btn-danger btn-lg rounded-pill fw-bold shadow-sm">
+                                    <i class="fas fa-wallet me-2"></i> এখনই রিচার্জ করুন
+                                </a>
+                                <a href="{% url 'detection_list' %}" class="btn btn-outline-secondary rounded-pill fw-bold">
+                                    ফিরে যান
+                                </a>
+                            </div>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function previewImage(event) {
+        var reader = new FileReader();
+        reader.onload = function(){
+            var output = document.getElementById('preview');
+            output.src = reader.result;
+            output.classList.remove('d-none');
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+</script>
+{% endblock %}
